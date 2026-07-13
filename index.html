@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Poni Meme Zone ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#1e0b2e;
+    --bg-mid:#3a1259;
+    --hot-pink:#ff3fb0;
+    --lavender:#c9a3ff;
+    --gold:#ffd966;
+    --cream:#fff2fb;
+    --glow:#ff8fd6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background: radial-gradient(ellipse at top, var(--bg-mid), var(--bg-deep) 70%);
+    color:var(--cream);
+    font-family:'Nunito', sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+    cursor:none;
+  }
+  @media (max-width: 700px){ body{cursor:auto;} }
+
+  h1,h2,h3, .display{
+    font-family:'Baloo 2', cursive;
+  }
+
+  /* ---------- custom sparkle cursor ---------- */
+  #cursor-dot{
+    position:fixed; top:0; left:0; width:14px; height:14px;
+    border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 12px 4px var(--gold);
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:transform .08s ease;
+  }
+
+  /* ---------- background sparkle field ---------- */
+  #sparkle-field{
+    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  .sparkle{
+    position:absolute;
+    font-size:14px;
+    opacity:.7;
+    animation: floatUp linear infinite;
+    filter: drop-shadow(0 0 4px var(--glow));
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0;}
+    10%{opacity:.9;}
+    90%{opacity:.7;}
+    100%{ transform: translateY(-110vh) rotate(360deg); opacity:0;}
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 6vw;
+    background:rgba(30,11,46,.55);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .logo{
+    font-family:'Baloo 2', cursive;
+    font-weight:800;
+    font-size:1.4rem;
+    background: linear-gradient(90deg, var(--hot-pink), var(--lavender), var(--gold));
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shine 4s linear infinite;
+  }
+  @keyframes shine{ to{ background-position:200% center; } }
+  nav a{
+    color:var(--cream); text-decoration:none; margin-left:22px; font-weight:700;
+    font-size:.95rem; opacity:.85; position:relative;
+  }
+  nav a::after{
+    content:''; position:absolute; left:0; bottom:-4px; width:0; height:2px;
+    background:var(--gold); transition:width .25s ease;
+  }
+  nav a:hover{opacity:1;}
+  nav a:hover::after{width:100%;}
+
+  section{ position:relative; z-index:1; padding:8vh 6vw; }
+
+  /* ---------- hero ---------- */
+  #hero{
+    min-height:92vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding-top:6vh;
+  }
+  .eyebrow{
+    letter-spacing:.35em; text-transform:uppercase; font-size:.75rem;
+    color:var(--gold); font-weight:700; margin-bottom:18px;
+    opacity:0; animation: fadeUp .8s ease forwards .1s;
+  }
+  h1.hero-title{
+    font-size:clamp(2.6rem, 8vw, 6rem);
+    font-weight:800; line-height:1.02;
+    background: linear-gradient(120deg, var(--hot-pink), var(--lavender) 45%, var(--gold) 80%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    opacity:0; animation: fadeUp .9s ease forwards .3s;
+    text-shadow: 0 0 60px rgba(255,63,176,.25);
+  }
+  .hero-sub{
+    max-width:560px; margin:22px auto 36px; font-size:1.1rem; color:var(--lavender);
+    opacity:0; animation: fadeUp .9s ease forwards .5s;
+  }
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(24px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .pony-stage{
+    position:relative; width:min(90vw, 420px); height:220px;
+    margin-top:10px;
+    opacity:0; animation: fadeUp 1s ease forwards .7s;
+  }
+  .cloud{
+    position:absolute; font-size:2.4rem;
+    animation: drift 9s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,.4));
+  }
+  .cloud.c1{ top:10px; left:0; animation-delay:0s;}
+  .cloud.c2{ top:60px; right:10px; animation-delay:1.5s; font-size:1.8rem;}
+  .cloud.c3{ bottom:30px; left:20%; animation-delay:3s; font-size:1.5rem;}
+  @keyframes drift{
+    0%,100%{ transform:translateX(0) translateY(0);}
+    50%{ transform:translateX(18px) translateY(-10px);}
+  }
+  .hero-pony{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    font-size:6.5rem;
+    animation: bounce 2.4s ease-in-out infinite, rainbowShadow 3s linear infinite;
+  }
+  @keyframes bounce{
+    0%,100%{ transform:translate(-50%,0) rotate(-3deg);}
+    50%{ transform:translate(-50%,-22px) rotate(3deg);}
+  }
+  @keyframes rainbowShadow{
+    0%{filter:drop-shadow(0 14px 10px var(--hot-pink));}
+    33%{filter:drop-shadow(0 14px 10px var(--lavender));}
+    66%{filter:drop-shadow(0 14px 10px var(--gold));}
+    100%{filter:drop-shadow(0 14px 10px var(--hot-pink));}
+  }
+  .scroll-hint{
+    margin-top:40px; font-size:.85rem; color:var(--lavender); opacity:.7;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .scroll-hint span{
+    width:1px; height:26px; background:linear-gradient(var(--lavender), transparent);
+    animation: scrollLine 1.6s ease-in-out infinite;
+  }
+  @keyframes scrollLine{ 0%{opacity:0;} 50%{opacity:1;} 100%{opacity:0;} }
+
+  /* ---------- section headers ---------- */
+  .section-head{ text-align:center; max-width:640px; margin:0 auto 50px; }
+  .section-head .eyebrow{ animation:none; opacity:1; }
+  .section-head h2{
+    font-size:clamp(2rem,4.5vw,3rem); color:var(--cream); margin-top:8px;
+  }
+  .section-head p{ color:var(--lavender); margin-top:10px; font-size:1.02rem;}
+
+  /* ---------- meme grid ---------- */
+  #memes{ padding-top:4vh; }
+  .meme-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:22px; max-width:1100px; margin:0 auto;
+  }
+  .meme-card{
+    perspective:1000px; height:230px; cursor:pointer;
+  }
+  .meme-inner{
+    position:relative; width:100%; height:100%;
+    transform-style:preserve-3d; transition:transform .6s cubic-bezier(.4,.2,.2,1);
+    border-radius:18px;
+  }
+  .meme-card:hover .meme-inner, .meme-card.flipped .meme-inner{
+    transform:rotateY(180deg);
+  }
+  .meme-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:18px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:18px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .meme-front{
+    background:linear-gradient(160deg, rgba(255,63,176,.18), rgba(201,163,255,.12));
+    box-shadow: inset 0 0 40px rgba(255,255,255,.04);
+  }
+  .meme-front .emoji{ font-size:3.2rem; margin-bottom:12px; }
+  .meme-front .tag{ font-weight:700; color:var(--gold); font-size:.85rem; letter-spacing:.06em;}
+  .meme-back{
+    background:linear-gradient(160deg, var(--hot-pink), #7a2ea6);
+    transform:rotateY(180deg);
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:1.05rem;
+    color:#fff; line-height:1.35;
+  }
+
+  /* ---------- generator ---------- */
+  #generator{
+    max-width:640px; margin:0 auto; text-align:center;
+  }
+  .gen-box{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:22px; padding:40px 30px; position:relative; overflow:hidden;
+  }
+  .gen-box::before{
+    content:''; position:absolute; inset:-2px; border-radius:22px; z-index:-1;
+    background:conic-gradient(from 0deg, var(--hot-pink), var(--lavender), var(--gold), var(--hot-pink));
+    animation:spin 6s linear infinite; opacity:.5; filter:blur(14px);
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  #meme-output{
+    font-family:'Fredoka', sans-serif; font-size:1.4rem; min-height:90px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:26px; color:var(--cream); font-weight:600;
+    transition: transform .3s ease, opacity .3s ease;
+  }
+  .gen-btn{
+    background:linear-gradient(120deg, var(--hot-pink), var(--gold));
+    border:none; padding:14px 34px; border-radius:999px;
+    font-family:'Baloo 2', cursive; font-weight:700; font-size:1.05rem;
+    color:#2a0e3d; cursor:pointer; letter-spacing:.02em;
+    box-shadow:0 8px 24px rgba(255,63,176,.35);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .gen-btn:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 12px 30px rgba(255,217,102,.4); }
+  .gen-btn:active{ transform:translateY(0) scale(.98); }
+
+  /* ---------- stats / marquee ---------- */
+  .marquee-wrap{
+    overflow:hidden; margin:6vh 0; border-top:1px solid rgba(255,255,255,.1); border-bottom:1px solid rgba(255,255,255,.1);
+    padding:18px 0; background:rgba(255,255,255,.03);
+  }
+  .marquee{
+    display:flex; gap:50px; white-space:nowrap;
+    animation: marquee 18s linear infinite;
+    font-family:'Baloo 2', cursive; font-size:1.3rem; color:var(--lavender);
+  }
+  .marquee span{ opacity:.85; }
+  @keyframes marquee{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ---------- gallery of reaction cards ---------- */
+  #reactions{ padding-bottom:4vh; }
+  .react-row{
+    display:flex; gap:18px; flex-wrap:wrap; justify-content:center; max-width:1000px; margin:0 auto;
+  }
+  .react-card{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:16px; padding:22px; width:180px; text-align:center;
+    opacity:0; transform:translateY(30px);
+    transition: opacity .6s ease, transform .6s ease, background .3s ease;
+  }
+  .react-card.visible{ opacity:1; transform:translateY(0); }
+  .react-card:hover{ background:rgba(255,63,176,.14); }
+  .react-card .emoji{ font-size:2.4rem; display:block; margin-bottom:10px; animation: wiggle 3s ease-in-out infinite; }
+  @keyframes wiggle{ 0%,100%{transform:rotate(0);} 50%{transform:rotate(8deg);} }
+  .react-card p{ font-size:.85rem; color:var(--cream); opacity:.85; }
+
+  /* ---------- footer ---------- */
+  footer{
+    text-align:center; padding:6vh 6vw 4vh; color:var(--lavender); font-size:.9rem;
+    position:relative; z-index:1;
+  }
+  footer .foot-title{
+    font-family:'Baloo 2', cursive; color:var(--cream); font-size:1.3rem; margin-bottom:10px;
+  }
+  footer .hearts{ margin-top:10px; font-size:1.2rem; }
+
+  ::selection{ background:var(--hot-pink); color:#fff; }
+
+  /* ================= MOBILE ADAPTATION ================= */
+  @media (max-width: 700px){
+    #cursor-dot{ display:none; }
+
+    header{
+      padding:12px 5vw;
+      flex-wrap:wrap;
+      row-gap:8px;
+    }
+    .logo{ font-size:1.1rem; }
+    nav{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      gap:0;
+    }
+    nav a{
+      margin-left:0;
+      font-size:.8rem;
+      padding:6px 10px;
+      flex:1;
+      text-align:center;
+    }
+
+    section{ padding:7vh 6vw; }
+
+    #hero{ min-height:auto; padding-top:6vh; padding-bottom:6vh; }
+    .hero-title{ font-size:clamp(2.2rem, 12vw, 3.2rem); }
+    .hero-sub{ font-size:1rem; padding:0 4px; }
+    .pony-stage{ height:170px; margin-top:4px; }
+    .hero-pony{ font-size:4.6rem; }
+    .cloud{ font-size:1.6rem !important; }
+    .scroll-hint{ margin-top:26px; }
+
+    .section-head{ margin-bottom:32px; }
+    .section-head h2{ font-size:1.6rem; }
+    .section-head p{ font-size:.92rem; }
+
+    .meme-grid{
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+    .meme-card{ height:190px; }
+    /* on touch devices hover doesn't reliably flip, so tap-to-flip is primary */
+    .meme-card:hover .meme-inner{ transform:none; }
+    .meme-card.flipped .meme-inner{ transform:rotateY(180deg); }
+    .meme-front .emoji{ font-size:2.6rem; }
+    .meme-back{ font-size:.92rem; padding:16px; }
+
+    .marquee{ font-size:1rem; gap:30px; }
+    .marquee-wrap{ margin:5vh 0; padding:14px 0; }
+
+    .gen-box{ padding:28px 18px; border-radius:18px; }
+    #meme-output{ font-size:1.05rem; min-height:70px; }
+    .gen-btn{ padding:12px 26px; font-size:.95rem; width:100%; }
+
+    .react-row{ gap:12px; }
+    .react-card{
+      width:calc(50% - 12px);
+      padding:16px;
+    }
+    .react-card .emoji{ font-size:2rem; }
+    .react-card p{ font-size:.8rem; }
+
+    footer{ padding:5vh 6vw 3vh; font-size:.82rem; }
+    footer .foot-title{ font-size:1.1rem; }
+  }
+
+  @media (max-width: 380px){
+    .react-card{ width:100%; }
+    nav a{ font-size:.72rem; padding:5px 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="sparkle-field"></div>
+
+<header>
+  <div class="logo">✨ Poni Meme Zone</div>
+  <nav>
+    <a href="#memes">Меми</a>
+    <a href="#generator">Генератор</a>
+    <a href="#reactions">Реакції</a>
+  </nav>
+</header>
+
+<section id="hero">
+  <div class="eyebrow">Ласкаво просимо у</div>
+  <h1 class="hero-title">Poni Meme<br>Zone</h1>
+  <p class="hero-sub">Місце, де кожна п'ятниця — Friendship is Magic, а кожен мем — маленький вибух дружби, блиску та хаосу.</p>
+
+  <div class="pony-stage">
+    <div class="cloud c1">☁️</div>
+    <div class="cloud c2">☁️</div>
+    <div class="cloud c3">🌈</div>
+    <div class="hero-pony">🦄</div>
+  </div>
+
+  <div class="scroll-hint"><span></span>гортай далі</div>
+</section>
+
+<section id="memes">
+  <div class="section-head">
+    <div class="eyebrow">Топ добірка</div>
+    <h2>Меми, перевірені стайнею</h2>
+    <p>Наведи курсор або тапни картку — перевернеться і покаже суть.</p>
+  </div>
+
+  <div class="meme-grid" id="meme-grid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee" id="marquee">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<section id="generator">
+  <div class="section-head">
+    <div class="eyebrow">Не вистачає мемів?</div>
+    <h2>Генератор поні-мудрості</h2>
+  </div>
+  <div class="gen-box">
+    <div id="meme-output">Тисни кнопку — і поні видасть щось геніальне 🌟</div>
+    <button class="gen-btn" id="gen-btn">🎲 Згенерувати мем</button>
+  </div>
+</section>
+
+<section id="reactions">
+  <div class="section-head">
+    <div class="eyebrow">Емоції дня</div>
+    <h2>Реакція на твій понеділок</h2>
+  </div>
+  <div class="react-row" id="react-row">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<footer>
+  <div class="foot-title">🦄 Friendship is Magic, meme is forever</div>
+  <p>Зроблено з блиском, рожевим і фіолетовим.</p>
+  <div class="hearts">💗 💜 💛 💗 💜</div>
+</footer>
+
+<script>
+  // ---------- custom cursor ----------
+  const dot = document.getElementById('cursor-dot');
+  window.addEventListener('mousemove', (e)=>{
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+  });
+  document.addEventListener('mousedown', ()=> dot.style.transform='translate(-50%,-50%) scale(1.8)');
+  document.addEventListener('mouseup', ()=> dot.style.transform='translate(-50%,-50%) scale(1)');
+
+  // ---------- sparkle background ----------
+  const field = document.getElementById('sparkle-field');
+  const sparkleChars = ['✨','💫','⭐','💗','💜'];
+  const sparkleCount = window.innerWidth < 700 ? 20 : 40;
+  for(let i=0;i<sparkleCount;i++){
+    const s = document.createElement('div');
+    s.className='sparkle';
+    s.textContent = sparkleChars[Math.floor(Math.random()*sparkleChars.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.bottom = -(Math.random()*40) + 'px';
+    const dur = 8 + Math.random()*14;
+    s.style.animationDuration = dur + 's';
+    s.style.animationDelay = (Math.random()*dur) + 's';
+    s.style.fontSize = (10 + Math.random()*16) + 'px';
+    field.appendChild(s);
+  }
+
+  // ---------- meme cards data ----------
+  const memes = [
+    {emoji:'🦄', tag:'RARITY MOOD', back:'Коли тобі кажуть "просто зроби швидко", а ти художник: "ЦЕ БУДЕ ІДЕАЛЬНО, АБО НІЯК"'},
+    {emoji:'🌈', tag:'PINKIE SENSE', back:'Відчуття, коли зрозумів жарт на 3 секунди пізніше за всіх, але смієшся найголосніше'},
+    {emoji:'📚', tag:'TWILIGHT ENERGY', back:'19:00: "Ще 5 хвилин і йду спати". 3:00: дочитує список друзів дружби №247'},
+    {emoji:'🍎', tag:'APPLEJACK VIBES', back:'Чесність настільки чесна, що навіть комплімент звучить як звинувачення'},
+    {emoji:'🦋', tag:'FLUTTERSHY MODE', back:'"Я нічого не скажу"... 20 хвилин потому одноосібно вирішує долю королівства пошепки'},
+    {emoji:'💨', tag:'RAINBOW DASH FLEX', back:'20% крутіше, ніж потрібно для звичайного похода в магазин'}
+  ];
+  const grid = document.getElementById('meme-grid');
+  memes.forEach(m=>{
+    const card = document.createElement('div');
+    card.className='meme-card';
+    card.innerHTML = `
+      <div class="meme-inner">
+        <div class="meme-face meme-front">
+          <div class="emoji">${m.emoji}</div>
+          <div class="tag">${m.tag}</div>
+        </div>
+        <div class="meme-face meme-back">${m.back}</div>
+      </div>`;
+    card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+    grid.appendChild(card);
+  });
+
+  // ---------- marquee ----------
+  const marqueeItems = ['✨ Friendship is Magic','🦄 20% cooler','🌈 Cutie mark unlocked','💫 Chaos is my element','🍎 Honesty hits different','📚 Studied friendship, got a PhD','💗 Vibing in Ponyville'];
+  const marquee = document.getElementById('marquee');
+  const doubled = marqueeItems.concat(marqueeItems);
+  doubled.forEach(t=>{
+    const span = document.createElement('span');
+    span.textContent = t;
+    marquee.appendChild(span);
+  });
+
+  // ---------- meme generator ----------
+  const subjects = ['Твінайлайт','Пінкі Пай','Рейнбоу Деш','Есплджек','Флаттершай','Рарті','Спайк','весь Понівіль'];
+  const actions = ['намагається зрозуміти дедлайн','відкриває холодильник о 2 ночі','читає чат після вихідних','дивиться на рахунок за каву','чекає п’ятницю з понеділка','слухає "ще одна нарада"','шукає мотивацію під диваном'];
+  const punchlines = ['і це вже 20% магії витрачено','рівень хаосу: максимальний','дружба це магія, але не сьогодні','навіть Селестія б не впоралась','і сонце сходить пізніше, ніж хотілося б','elements of harmony у відпустці','#send_help_send_cupcakes'];
+
+  const output = document.getElementById('meme-output');
+  const genBtn = document.getElementById('gen-btn');
+  genBtn.addEventListener('click', ()=>{
+    const s = subjects[Math.floor(Math.random()*subjects.length)];
+    const a = actions[Math.floor(Math.random()*actions.length)];
+    const p = punchlines[Math.floor(Math.random()*punchlines.length)];
+    output.style.opacity = 0;
+    output.style.transform = 'translateY(10px)';
+    setTimeout(()=>{
+      output.textContent = `${s} ${a} — ${p}`;
+      output.style.opacity = 1;
+      output.style.transform = 'translateY(0)';
+      burstConfetti();
+    }, 220);
+  });
+
+  function burstConfetti(){
+    const colors = ['#ff3fb0','#c9a3ff','#ffd966','#fff2fb'];
+    for(let i=0;i<24;i++){
+      const c = document.createElement('div');
+      c.textContent = ['✨','💫','⭐'][Math.floor(Math.random()*3)];
+      c.style.position='fixed';
+      c.style.left = (window.innerWidth/2 + (Math.random()-0.5)*260) + 'px';
+      c.style.top = (genBtn.getBoundingClientRect().top) + 'px';
+      c.style.fontSize = (10+Math.random()*14)+'px';
+      c.style.color = colors[Math.floor(Math.random()*colors.length)];
+      c.style.pointerEvents='none';
+      c.style.zIndex = 9998;
+      c.style.transition = 'transform 1s ease-out, opacity 1s ease-out';
+      document.body.appendChild(c);
+      requestAnimationFrame(()=>{
+        c.style.transform = `translate(${(Math.random()-0.5)*160}px, ${-(100+Math.random()*160)}px) rotate(${Math.random()*360}deg)`;
+        c.style.opacity = 0;
+      });
+      setTimeout(()=> c.remove(), 1050);
+    }
+  }
+
+  // ---------- reactions ----------
+  const reactions = [
+    {emoji:'😭', text:'Понеділок 9:00'},
+    {emoji:'😎', text:'П’ятниця 18:00'},
+    {emoji:'🤯', text:'Дедлайн через годину'},
+    {emoji:'🥳', text:'Кава принесла хтось інший'},
+    {emoji:'😴', text:'Нарада, яка могла бути листом'}
+  ];
+  const row = document.getElementById('react-row');
+  reactions.forEach(r=>{
+    const el = document.createElement('div');
+    el.className='react-card';
+    el.innerHTML = `<span class="emoji">${r.emoji}</span><p>${r.text}</p>`;
+    row.appendChild(el);
+  });
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, {threshold:.2});
+  document.querySelectorAll('.react-card').forEach(c=> io.observe(c));
+</script>
+</body>
+</html>
